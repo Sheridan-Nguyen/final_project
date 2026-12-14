@@ -1,0 +1,11 @@
+name: nguyen-project
+
+dependencies:
+  - transformers
+  - pillow
+  - pytorch
+  - datasets
+  - matplotlib
+  - functools
+  - scikit-learn
+  - accelerate
