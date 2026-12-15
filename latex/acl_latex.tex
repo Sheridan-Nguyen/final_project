@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+%hanzi stuff%
+\usepackage{CJKutf8}
+\NewDocumentCommand{\cn}{m}
+{\begin{CJK*}{UTF8}{bsmi} #1 \end{CJK*}}
+
+%for multirows and multicols in tables%
+\usepackage{multirow, tipa}
+
+\title{Universal OCR for the Chinese family of scripts: Searching for an optimal radical detector}
+
+\author{Sheridan Nguyen \\
+  University of Nevada, Reno \\
+  \texttt{sheridann@unr.edu}
+  }
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project investigates the performance of Transformers in \emph{radical detection} (RD) as it is used in Chinese character recognition. It is meant as a part of a larger \emph{optical character recognition} (OCR) algorithm that catalogues characters (many of which are unstandardized and without representation in Unicode) in a given historical text. This hypothetical OCR algorithm will conduct that task in a way that is ameliorative to preexisting methods in historical linguistics, philology, and Sinology. This is where an RD algorithm is specifically useful, as the radical is the basic unit of work in these fields. Ideally, a robust enough RD algorithm will be able to draw on the radical forms present within a specific text, but for the purposes of this study, it will conduct RD based on a standardized list of radicals in Chinese. Code for this study is available at \url{https://github.com/Sheridan-Nguyen/final_project}.
+
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Background}
+
+\emph{Optical character recognition} (OCR) has become essential to the modern discipline of \emph{historical document analysis} (HDA). This is motivated not only by the recent profusion of data from archival research and archaeology, but also by the opening-up of archives to the Internet, which has galvanized researchers to evaluate at once much larger groupings of text. However, as the potential utility (commercially speaking, above all) of the very narrow field of HDA is nowhere nearly that of any contemporary document, OCR applications in HDA is necessarily downstream of the latter---and it must inherit also the constraints of conventional OCR, which formed around the realities of printmaking in the modern day \citep{Hill19}.
+
+Premodern texts differ from their modern counterparts most fundamentally in ideology: they came about before the need for standardization. This fact presents two difficulties for OCR: (i) highly granular consensuses in style (i.e. unpredictable orthography) flourishing in small and insular communities of practice \citep{Szenasi25}, and (ii) very poor computer encoding of text \citep{Nguyen27}. Because the field of telecommunications is notable for having been a European innovation, we find in the foundation of text encoding half a century's worth of labor fine-tuning its systems to European ways of writing. Therefore, the quality and coverage of text encoding for a given script is inversely correlated with how divergent it is from the Latin alphabet \citep{Szenasi25}. This is especially true with scripts that depart from the phonographic structure of Latin (where the only sound of a word is represented, in semiotic terms), such as Chinese.
+
+In the Chinese script\footnote{Conventionally referred to as \emph{Chinese characters} (after Chinese\cn{漢字}) in English.}, a \emph{glyph} corresponds to a morpheme, and is made up from of constituent parts that defectively encode sound or meaning (called \emph{radicals}). As radicals are arranged non-linear in the glyph and glyphs are linear on the line, the latter is treated as the indivisible character in the character encoding framework, and every one is given a separate encoding. While this method has worked well enough with modern standard Chinese (where there are 8105 commonly used glyphs, according to \citealp{MEPPC13}), it does pose challenges in the CFS, where treating the glyph in this way has, to date, resulted in more than 150,000 distinct codepoints \citep{Unicode26}. While a large number of CFS glyphs has been encoded, it is not practical to expend so much labor and time on \emph{hapax legamena}, which are ubiquitous in this area. More than being cumbersome, the work of encoding is also ongoing \citep{Unicode26}, and therefore, it is inappropriate to OCR applications to HDA in CFS.
+
+In summary, a novel approach, one that explicitly takes the radical into account, must be taken.
+
+\subsection{The present study}
+For an algorithm to take the radical into account, it must be able to consistently detect the radical. The performance of different computer vision models in this task is what the current study seeks to investigate. Particularly, it compares the RD ability of a ViT, which is an untested tool in end-to-end OCR, versus that of two state-of-the-art CNNs, which are conventional in this domain. This study has found that the sparse attention ViT SwinV2 achieves accuracy comparable to, or even better than, a high-performance CNN---but only when it is given the resources to do so.
+
+The remainder of this paper is organized as follows: beginning in Section~\ref{sec:2}, I briefly summarize related work in radical-based OCR; in Section~\ref{sec:3}, an overview of the methodology is outlined; Section~\ref{sec:4} presents my results; and Section~\ref{sec:5} concludes with some discussion.
+
+\section{Previous work}
+\label{sec:2}
+Radical-based OCR is a very old method \citep{Casey66} with deep roots in deterministic algorithms. These algorithms are highly complex, but the scope of their usage is also highly restricted, as the many assumptions they make do not hold true in practice \citep{Wang01}. We therefore turn to neural networks, which drive conventional radical-based OCR in the modern day. These models, generally speaking, use \emph{Convolutional neural networks} (CNNs) to encode an aggregate of visual information (that contains some embedded representation of radicals), which is then decoded (for example, via a \emph{Recurrent neural network} or a \emph{Bidirectionally trained transformer} as in \citealp{Nguyen27}) into the appropriate character \citep{Luo23, Luo25, Nguyen27, Wang17, Zhang17}. Outside of Chinese, OCR work on Tangut\footnote{An extinct language distantly related to Chinese, formerly spoken in the Hexi Corridor. It had a rich textual tradition, and so could provide ample data on the areal linguistics of this region, specifically on historical Chinese.} \citep{Ma22} and Japanese paleography \citep{Le26} is especially mature, while that of Vietnamese HDA is still in its preliminary stage \citep{Nguyen27}.
+
+These approaches produce good results with \emph{seen} classes---that is, different images of the same characters seen in training---where their performance sometimes exceed that of humans \citep{Luo23}. However, they struggle with \emph{unseen} classes, with accuracy rarely surpassing 50\% in this setting.
+
+\section{Methodology}
+\label{sec:3}
+
+The current study differs from previous work in its output: it is only evaluating the extent to which a model can detect radicals in character images. As the goals of this study do not include the step of bridging radicals to characters, it does not require an decoder nor a two-model cascade pipeline as in previous work. 
+
+The overall process here is, instead, more straightforward. A single \emph{Vision Transformer} (ViT) or CNN is used as an end-to-end RD algorithm, and its performance is evaluated on how accurately it is able to detect the radicals in character images. In the following subsections, I present the models that were used in this study and the shape of the dataset involved therein. How my experiments were set up, as well as evaluations methods, are also explained.
+
+\subsection{Models}
+
+The current study includes three models in its comparison: two CNNs and one ViT. These are \emph{SeResNet50} \citep{Hu19, Luo25}, \emph{DenseNet201} \citep{Huang18, Luo23}, and the sparse attention transformer \emph{SwinV2-Ti} \citep{Liu22}. These were chosen, first of all, as high performance representatives of their model classes. While there are better performing CNNs and ViTs, as well as better models of the same architectures chosen here, the specific versions were selected here to be roughly parameter-equivalent. This study also uses the same set of hyperparameters for all three models, which are outlined in Table~\ref{tab:hyper}. These hyperparameters are an adaptation of those outlined in \citep{Nauen25}, scaled down to be feasible with a single NVIDIA RTX 4060.
+
+\begin{table}
+  \centering
+  \begin{tabular}{rl}
+    \hline\hline
+    \textbf{Detail} & \textbf{Value} \\
+    \hline
+    Pretrain dataset    & ImageNet-1k\\
+    Epochs              & 3 \\
+    LR                  & $2\times10^{-5}$ \\
+    Weight decay        & $1\times10^{-2}$ \\
+    Schedule            & Cosine decay \\
+    Optimizer           & AdamW \\
+    Batch size          & 16 \\
+    Mixed precision     & AMP \\
+    Input size          & $64\times64$ \\\hline\hline
+  \end{tabular}
+  \caption{Hyperparameters and training details.}
+  \label{tab:hyper}
+\end{table}
+
+\begin{figure*}[t]
+    \includegraphics[width=0.96\linewidth]{images/proc_img.png}
+    \caption{Input preprocessing of individual images.}
+    \label{fig:proc_img}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \begin{tabular}{lllll}
+    \hline\hline
+    & \multicolumn{3}{l}{\textbf{Unseen}} & \multirow{2}{*}{\textbf{Seen}}\\\cline{2-4}
+    & 492 & 984 & 1476 & \\\hline
+    Train & 81,998 & 179,537 & 251,204 & 227,778 \\
+    Test & 105,216 & 66,836 & 33,148 & 41,370 \\
+    Validation & \multicolumn{4}{c}{58,138}\\
+    \hline\hline
+  \end{tabular}
+  \caption{Sizes of datasets and their splits.}
+  \label{tab:ds}
+\end{table*}
+
+\begin{figure*}[t]
+  \includegraphics[width=0.48\linewidth]{images/seen0001eval_loss.png} \hfill
+  \includegraphics[width=0.48\linewidth]{images/seen0001_eval_accuracy.png}
+  \caption {Evaluation loss and accuracy, seen dataset.}
+  \label{fig:seen_results}
+\end{figure*}
+
+\subsection{Datasets}
+
+The overall dataset is sourced from CASIA-AHCDB \citep{Liu13}. This dataset was selected for its content, as it is sampled specifically from ancient and pre-modern texts, and therefore account for the ligatures and stylistic quirks associated with the relevant writing materials (the brush, specifically). In addition, it includes rare glyphs that are vanishingly rare in modern handwriting datasets, though these were only minimally utitilized in this study. While more datasets on more diverse textual sources could contribute towards a more general and robust RD algorithm---one that could theoretically attend to variation across different styles---the present study focuses on HDA and paleography, and so, CASIA-AHCDB is the best fit for this task.
+
+However, the dataset does need to be adapted to the task of this study in two ways.
+
+Firstly, however, this dataset is structured \emph{sensu stricto} for OCR, where it classes images according to their character, and not their radicals. This presents, essentially, as individual images with binary labels, where each label corresponds to a text character, precluding the image from having another label or belonging to another class. For the purposes of this study, I have restructured the dataset into a \emph{multilabel} one, where each image can be assigned multiple labels, each representing a particular radical present in that image. In the implementation, each image in the dataset, after preprocessing, is associated with a one-hot vector (containing a binary position for each of the 392 possible radicals, after \citealp{BFSAS19}) as its ground truth label. The image itself is also reshaped to $64\times64$ (as in \citealp{Luo25}), then converted to the model understandable format of normalized tensors corresponding to each of the color channels in the original image. An example image and the transformation of its corresponding label is presented in Figure \ref{fig:proc_img}.
+
+Secondly, at the dataset-level, this study additionally seeks to evaluate model performance in two different settings: few-shot\footnote{Although the number of shots for very common glyphs like\cn{不} can exceed 4000, the vast majority have under a dozen.} and zero-shot, which have been referred to as \emph{seen} and \emph{unseen} in this paper. Two groups of smaller datasets are created for this purpose, the details of which are outlined in Table \ref{tab:ds}. With the unseen sets, each one is differentiated by the number of the distinct glyph classes (each with a shared radical label) present in its training split. What these classes include is randomized once for each set, and the remaining classes are put into the equivalent test sets. All four datasets share the identical validation split to ensure consistency in the relevant metrics.
+
+I make these datasets with the understanding that they are very small, especially for ViTs (\citealp{Zhang20}; M. Wilson, personal communication, 07 December, 2026). This fact presents a large obstacle for the training process, but they are meant to represent real-life conditions---where the available dataset could be very small or poorly annotated (see \citet{Nguyen27}, while being a preliminary study, uses a dataset of less than 3,000 annotated images). Naturally, some domain-specific pre-training will have to take place in order to facilitate more practical implementations, but for the purposes of this study, a small dataset should still be enough to produce some significant result.
+
+\subsection{Evaluation}
+
+This study looks at two simple metrics: accuracy and loss.
+
+The latter is logged by the model at each step, then summarized and plotted. The loss for each model in each experiment is provided in Section~\ref{sec:4}. For the full, unsummarized data, see the GitHub repository.
+
+Accuracy, here, is implemented with the simpler Jaccard index (how much the predicted set of labels overlap with the ground truth set) rather than Hamming loss. This penalizes missing or incorrect labels, but does not directly account for confidence. The threshold for every label is 0.5.
+
+Let $N$ be the total number of test samples, $P_i$ and $Y_i$ each represent the predicted and ground truth label set for every sample, $Accuracy$ is given by the following formula:
+
+\begin{equation}
+  \label{eq:accuracy}
+  Accuracy = \frac{1}{N}\sum\limits_{i=1}^{N}\frac{|Y_i\cap P_i|}{|Y_i\cup P_i|}
+\end{equation}
+
+\begin{flushright}
+  \citep{Wang17}
+\end{flushright}
+
+\begin{figure*}[t]
+  \includegraphics[width=0.48\linewidth]{images/unseen0492eval_loss.png} \hfill
+  \includegraphics[width=0.48\linewidth]{images/unseen0492_eval_accuracy.png}
+  \caption {Evaluation loss and accuracy, unseen dataset with 492 classes.}
+  \label{fig:u_492}
+\end{figure*}
+
+\begin{figure*}[t]
+  \includegraphics[width=0.48\linewidth]{images/unseen0984eval_loss.png} \hfill
+  \includegraphics[width=0.48\linewidth]{images/unseen0984_eval_accuracy.png}
+  \caption {Evaluation loss and accuracy, unseen dataset with 984 classes.}
+  \label{fig:u_984}
+\end{figure*}
+
+\begin{figure*}[t]
+    \includegraphics[width=0.48\linewidth]{images/unseen1476eval_loss.png} \hfill
+  \includegraphics[width=0.48\linewidth]{images/unseen1476_eval_accuracy.png}
+  \caption {Evaluation loss and accuracy, unseen dataset with 1476 classes.}
+  \label{fig:u_1476}
+\end{figure*}
+
+\section{Results}
+\label{sec:4}
+
+\subsection{Seen dataset}
+
+A table of the overall accuracy for the seen dataset across the three models is provided in Table~\ref{tab:sa}. The equivalent for evaluation loss and accuracy can be seen in Figure~\ref{fig:seen_results}.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \hline\hline
+    \textbf{Model} & \textbf{Accuracy}\\\hline
+    SwinV2-Ti & \textbf{96.60\%}\\
+    DenseNet201 & 95.27\%\\
+    SeResNet50 & 73.23\%\\
+    \hline\hline
+  \end{tabular}
+  \caption{Seen accuracy of models.}
+  \label{tab:sa}
+\end{table}
+
+In terms of overall accuracy, SwinV2 and DenseNet outperform SeResNet by more than 20 percentage points. While SwinV2 was the more accurate of the two (and most accurate overall), it only leads by one percentage point. SwinV2-Ti and DenseNet most likely are equivalent in this metric.
+
+The same ranking holds true with evaluation loss and accuracy, though convergence time for DenseNet is noticeably slower than that of SwinV2-Ti.
+
+\subsection{Unseen datasets}
+
+As above, a table presenting the overall accuracy for the unseen dataset is provided in Table~\ref{tab:ua}. The equivalent for evaluation loss and accuracy are in Figures~\ref{fig:u_492}, \ref{fig:u_984}, and \ref{fig:u_1476}.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{llll}
+    \hline\hline
+    \multirow{2}{*}{\textbf{Model}} & \multicolumn{3}{l}{\textbf{Accuracy}}\\\cline{2-4}
+    & 492 & 984 & 1476 \\\hline
+    SwinV2-Ti & 13.96\% & 23.16\% & 27.05\%\\
+    SeResNet50 & 6.99\% & 17.65\% & 23.36\%\\
+    DenseNet201 & \textbf{16.56\%} & \textbf{30.62\%} & \textbf{43.36\%}\\
+    \hline\hline
+  \end{tabular}
+  \caption{Unseen accuracy of models.}
+  \label{tab:ua}
+\end{table}
+
+With regards to overall accuracy, DenseNet routine outperform both SwinV2 and SeResNet, in one case by as much as 20 points. SeResNet is the worst performing model in this metric, although increasing the number of glyph classes from 492 to 1476 did increase its accuracy by a factor of 3.34 (the same process only resulted in a $\times2.62$ increase with DenseNet and $\times1.94$ with SwinV2).
+
+With evaluation loss, SwinV2 appears to increase over training when there are 492 and 984 classes in the training split, only decreasing in the 1476-class dataset. In all three datasets DenseNet and SeResNet appears to behave as expected. This study notes that in the smallest dataset, the evaluation loss of DenseNet drops quickly and dramatically. Accuracy, on the other hand, is consistent across all datasets, and is similar to the accuracy in the seen dataset, with the exception that DenseNet always overtakes SwinV2, but only by a very small margin. Accuracies for all three models is directly correlated with the number of training classes. 
+
+\section{Discussion and conclusions}
+\label{sec:5}
+
+\subsection{Implications}
+
+These results imply two major findings: (i) ViTs are roughly equivalent to high-performance CNNs in OCR tasks, but (ii) they require large datasets in few-shot settings to achieve optimal performance.
+
+In the seen dataset, SwinV2 outperform both CNNs represented here. Even where it struggles with a lack of data, it was still able to achieve near-optimal accuracy with the evaluation split (which has both seen and unseen samples). It also converges very quickly, compared to the CNNs, in every experiment. However, SwinV2's test accuracy with the unseen datasets is poor overall, and the contribution of extra data was minimal, especially compared to DenseNet. This suggests that the problem here is the zero-shot setting, with the small number of samples having less of an effect.
+
+\subsection{Limitations}
+
+In previous work, the primary differand between the performance of ViTs and CNNs was not identified in the few- or zero-shot structure of the task, but rather in the size of the training set \citep{Dosovitskiy21}. Specifically, ViTs excel when given larger datasets because it is overall less reliant on the inductive biases, which might ameliorate the poor long-range spatial ability of CNNs in smaller datasets (although the very quick convergence times observed here could point towards inductive biases on the part of SwinV2 instead). The datasets in this study, all having less than 300,000 samples in their training splits, do not have the capacity to illustrate the effect observed by \citet{Dosovitskiy21}.
+
+That is to say, there is not enough data to conduct full ablation studies, and the effect of zero-shot task structure is the only effect strongly supported by the observations in this study. There are also other variables, ones that could contribute towards a more robust account of \emph{performance}, which I did not account for. An example is inference time\footnote{This study does not have the data for this beyond a rough estimate, but I do note that the total runtime for DenseNet is about twice as long as that of SwinV2.}, which is a very valuable metric in practical applications.
+
+In terms of analysis, the current study relies on very rudimentary metrics. It could track, in addition to the Jaccard index, precision, recall, and coverage---more data that would contribute towards a more complete picture of generalized \emph{accuracy}.
+
+In addition, the fact that every label/radical is given the same threshold is most likely not advisible; none of the assertions I make here are supported by robust statistical models; the current set of hyperparameters are not equally optimal for every model (especially not SeResNet). I could have used more models, both ViTs and CNNs, of different typologies. It would also be interesting to broaden the dataset to include the non-Chinese members of the CFS, such as Tangut, which is well-studied in OCR, in order to evaluate performance in the overarching task I initially set out to conduct.
+
+These are only an impressionistic sketch of what the current study is lacking.
+
+\subsection{Outlook}
+
+In summary, I have presented in this study the framework for evaluating the performance of computer vision models in the task of RD. Future work will hopefully take the many limitations of this into account, and broaden the empirical base of radical-based OCR in the CFS.
+
+% Custom bibliography entries only
+\bibliography{custom}
+
+\end{document}

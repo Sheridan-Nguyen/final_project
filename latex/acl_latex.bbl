@@ -1,0 +1,145 @@
+\begin{thebibliography}{21}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Casey and Nagy(1966)}]{Casey66}
+R.~Casey and G.~Nagy. 1966.
+\newblock \href {https://doi.org/10.1109/PGEC.1966.264379} {Recognition of
+  printed {C}hinese characters}.
+\newblock \emph{IEEE Transactions on Electronic Computers}, 15:91--101.
+
+\bibitem[{Dosovitskiy et~al.(2021)Dosovitskiy, Beyer, Kolesnikov, Weissenborn,
+  Zhai, Unterthiner, Dehghani, Minderer, Heigold, Gelly, Uszkoreit, and
+  Houlsby}]{Dosovitskiy21}
+A.~Dosovitskiy, L.~Beyer, A.~Kolesnikov, D.~Weissenborn, X.~H. Zhai,
+  T.~Unterthiner, M.~Dehghani, M.~Minderer, G.~Heigold, S.~Gelly, J.~Uszkoreit,
+  and N.~Houlsby. 2021.
+\newblock \href {https://openreview.net/forum?id=YicbFdNTTy} {An image is worth
+  16x16 words: Transformers for image recognition at scale}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Hill and Hengchen(2019)}]{Hill19}
+M.~J. Hill and S.~Hengchen. 2019.
+\newblock \href {https://doi.org/10.1093/llc/fqz024} {Quantifying the impact of
+  dirty {OCR} on historical text analysis: {E}ighteenth {C}entury {C}ollections
+  {O}nline as a case study}.
+\newblock \emph{Digital Scholarship in the Humanities}, 34(4):825--843.
+
+\bibitem[{Hu et~al.(2019)Hu, Shen, Albanie, Sun, and Wu}]{Hu19}
+J.~Hu, L.~Shen, Samuel Albanie, G.~Sun, and E.~H. Wu. 2019.
+\newblock \href {https://arxiv.org/abs/1709.01507} {Squeeze-and-{E}xcitation
+  {N}etworks}.
+\newblock \emph{Preprint}, arXiv:1709.01507.
+
+\bibitem[{Huang et~al.(2018)Huang, Liu, Van~der Maaten, and
+  Weinberger}]{Huang18}
+G.~Huang, Z.~Liu, L.~Van~der Maaten, and K.~Q. Weinberger. 2018.
+\newblock \href {https://arxiv.org/abs/1608.06993} {Densely {C}onnected
+  {C}onvolutional {N}etworks}.
+\newblock \emph{Preprint}, arXiv:1608.06993.
+
+\bibitem[{Le et~al.(2026)Le, Tran, Dinh, Ho, Lam, and Quan}]{Le26}
+A.~D. Le, H.~D. Tran, A.~T.~D. Dinh, N.~T. Ho, T.~T.~X. Lam, and T.~T. Quan.
+  2026.
+\newblock \href {https://doi.org/10.1007/s00799-026-00456-w} {Bridging the
+  past: a comprehensive survey on the recognition of japanese historical
+  documents}.
+\newblock \emph{International Journal on Digital Libraries}, 27:20.
+
+\bibitem[{Liu et~al.(2013)Liu, Yin, Wang, and Wang}]{Liu13}
+C.L. Liu, F.~Yin, D.H. Wang, and Q.F. Wang. 2013.
+\newblock \href {https://doi.org/10.1016/j.patcog.2012.06.021} {Online and
+  offline handwritten {C}hinese character recognition: {B}enchmarking on new
+  databases}.
+\newblock \emph{Pattern Recognition}, 46(1):155--162.
+
+\bibitem[{Luo et~al.(2023)Luo, Wang, Du, Yin, Zhang, and Zhu}]{Luo23}
+G.F. Luo, D.H. Wang, X.~Du, H.Y. Yin, X.Y. Zhang, and S.Z. Zhu. 2023.
+\newblock \href {https://doi.org/10.1016/j.patcog.2023.109598}
+  {{S}elf-information of radicals: {A} new clue for zero-shot {C}hinese
+  character recognition}.
+\newblock \emph{Pattern Recognition}, 140:109598.
+
+\bibitem[{Luo et~al.(2025)Luo, Wang, Zhang, Lin, and Zhu}]{Luo25}
+G.F. Luo, D.H. Wang, X.Y. Zhang, Z.H. Lin, and S.Z. Zhu. 2025.
+\newblock \href {https://doi.org/10.1016/j.patcog.2024.111286} {Joint radical
+  embedding and detection for zero-shot {C}hinese character recognition}.
+\newblock \emph{Pattern Recognition}, 161:111286.
+
+\bibitem[{Ma et~al.(2022)Ma, Cao, Ma, Wei, and Hao}]{Ma22}
+J.~Ma, Y.~Cao, Z.~Ma, L.~Wei, and C.~Hao. 2022.
+\newblock \href {https://doi.org/10.1049/ipr2.12471} {End-to-end {T}angut
+  character database building and recognition method}.
+\newblock \emph{IET Image Processing}, 16:2087--2100.
+
+\bibitem[{{Ministry of Education of the People's Republic of
+  China}(2013)}]{MEPPC13}
+{Ministry of Education of the People's Republic of China}. 2013.
+\newblock {List of Commonly Used Standard Chinese Characters}.
+
+\bibitem[{Nauen et~al.(2025)Nauen, Palacio, Raue, and Dengel}]{Nauen25}
+T.~C. Nauen, S.~Palacio, F.~Raue, and A.~Dengel. 2025.
+\newblock \href {https://arxiv.org/abs/2308.09372} {Which transformer to favor:
+  {A} comparative analysis of efficiency in {V}ision {T}ransformers}.
+\newblock \emph{Preprint}, arXiv:2308.09372.
+
+\bibitem[{Nguyen et~al.(2027)Nguyen, Tran, Nguyen, Ly, and Nakagawa}]{Nguyen27}
+C.T. Nguyen, K.N. Tran, N.T. Nguyen, N.T. Ly, and M.~Nakagawa. 2027.
+\newblock \href {https://doi.org/10.1007/978-3-032-36039-7_28} {Automated
+  character-level annotation for historical {N}om documents via an iterative
+  self-updating radical-based recognizer}.
+\newblock In \emph{2026 International Conference on Document Analysis and
+  Recognition (ICDAR)}, pages 469--485.
+
+\bibitem[{SAS(2019)}]{BFSAS19}
+Black~Foundry SAS. 2019.
+\newblock \href {https://github.com/googlefonts/HanGlyphComposition} {Han
+  {G}lyph {C}omprehension}.
+
+\bibitem[{Szénási and Werner(2025)}]{Szenasi25}
+S.~Szénási and F.~Werner. 2025.
+\newblock \href {https://doi.org/10.3390/a18080504} {A survey of printable
+  encodings}.
+\newblock \emph{Algorithms}, 18(8):504.
+
+\bibitem[{{Unicode Consortium}(2026)}]{Unicode26}
+{Unicode Consortium}. 2026.
+\newblock \href {https://www.unicode.org/versions/Unicode18.0.0/} {Unicode
+  18.0}.
+
+\bibitem[{Wang and Fan(2001)}]{Wang01}
+A.B. Wang and K.C. Fan. 2001.
+\newblock \href {https://doi.org/10.1016/S0031-3203(99)00207-1} {Optical
+  recognition of handwritten {C}hinese characters by hierarchical radical
+  matching method}.
+\newblock \emph{Pattern Recognition}, (34):15--35.
+
+\bibitem[{Wang et~al.(2017)Wang, Yin, and Liu}]{Wang17}
+T.Q. Wang, F.~Yin, and C.L. Liu. 2017.
+\newblock \href {https://doi.org/10.1109/ICDAR.2017.100} {Radical-based
+  {C}hinese character recognition via multi-labeled learning of deep residual
+  networks}.
+\newblock In \emph{2017 14th IAPR International Conference on Document Analysis
+  and Recognition (ICDAR)}, volume~01, pages 579--584.
+
+\bibitem[{Ze et~al.(2022)Ze, Han, Lin, Yao, Xie, Wei, Ning, Cao, Zhang, Dong,
+  Wei, and Guo}]{Liu22}
+L.~Ze, H.~Han, Y.T. Lin, Z.L. Yao, Z.D. Xie, Y.X. Wei, J.~Ning, Y.~Cao,
+  Z.~Zhang, L.~Dong, F.R. Wei, and B.N. Guo. 2022.
+\newblock \href {https://arxiv.org/abs/2111.09883} {Swin {T}ransformer {V2}:
+  {S}caling up capacity and resolution}.
+\newblock \emph{Preprint}, arXiv:2111.09883.
+
+\bibitem[{Zhang and Zhao(2018)}]{Zhang17}
+G.W. Zhang and Y.L. Zhao. 2018.
+\newblock \href {https://doi.org/10.1109/ICSAI.2018.8599386} {Learning radicals
+  from {T}angut characters}.
+\newblock In \emph{2018 5th International Conference on Systems and Informatics
+  (ICSAI)}, pages 373--378.
+
+\bibitem[{Zhang et~al.(2020)Zhang, Du, and Dai}]{Zhang20}
+J.S. Zhang, J.~Du, and L.R. Dai. 2020.
+\newblock \href {https://doi.org/10.1016/j.patcog.2020.107305} {Radical
+  analysis network for learning hierarchies of {C}hinese characters}.
+\newblock \emph{Pattern Recognition}, 103:107305.
+
+\end{thebibliography}
